@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolify | أدواتك الذكية</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#09090f;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 6%;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #252333;
+}
+.logo{font-size:27px;font-weight:bold;color:#a78bfa}
+.logo span{color:white}
+button{cursor:pointer;border:0;font-size:15px}
+.lang{
+ background:#211c32;color:white;padding:10px 15px;
+ border-radius:10px;
+}
+.hero{text-align:center;padding:55px 15px 35px}
+.hero h1{font-size:38px;margin:10px}
+.hero h1 span{color:#a78bfa}
+.hero p{color:#aaa;font-size:16px;line-height:1.8}
+.search{
+ display:block;width:90%;max-width:550px;
+ margin:25px auto;padding:16px;
+ background:#171622;border:1px solid #39334d;
+ border-radius:12px;color:white;font-size:16px;
+ outline:none;
+}
+.container{max-width:1000px;margin:auto;padding:15px 20px 50px}
+.section-title{font-size:22px;margin:20px 0}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;
+}
+.card{
+ background:#15131f;border:1px solid #292438;
+ padding:23px 15px;border-radius:15px;
+ cursor:pointer;transition:.2s;
+}
+.card:hover{
+ border-color:#9874ef;transform:translateY(-3px);
+}
+.card .emoji{font-size:30px}
+.card h3{margin:13px 0 7px}
+.card p{color:#aaa;font-size:13px;line-height:1.6}
+.panel{
+ display:none;background:#15131f;
+ border:1px solid #39304e;border-radius:17px;
+ padding:25px;margin-top:25px;
+}
+.panel.active{display:block}
+.panel h2{color:#c4b5fd;margin-top:0}
+input,select,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #39334d;border-radius:10px;
+ background:#0c0b12;color:white;font-size:16px;
+}
+textarea{min-height:120px;resize:vertical}
+.action{
+ background:#8154df;color:white;padding:13px 20px;
+ border-radius:10px;margin:7px 0;
+}
+.action:hover{background:#996ff0}
+.secondary{background:#302744}
+.result{
+ margin-top:15px;padding:15px;background:#0c0b12;
+ border-radius:10px;min-height:40px;overflow-wrap:anywhere;
+}
+#qrcode{margin:20px auto;background:white;padding:12px;width:max-content}
+.back{background:#302744;color:white;padding:10px 16px;border-radius:9px;margin-bottom:18px}
+footer{
+ border-top:1px solid #292438;padding:25px;
+ text-align:center;color:#888;font-size:13px;
+}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .card{padding:17px 11px}
+ .hero h1{font-size:30px}
+}
+@media(max-width:370px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Tool<span>ify.</span></div>
+ <button class="lang" onclick="toggleLang()" id="langBtn">English</button>
+</header>
+
+<section class="hero">
+ <h1 id="heroTitle">كل أدواتك في <span>مكان واحد</span></h1>
+ <p id="heroDesc">أدوات مجانية وسريعة تساعدك في إنجاز مهامك اليومية.</p>
+ <input class="search" id="search" placeholder="ابحث عن أداة..." oninput="filterTools()">
+</section>
+
+<main class="container">
+ <h2 class="section-title" id="toolsTitle">استكشف الأدوات</h2>
+
+ <div class="grid" id="grid">
+  <div class="card" data-name="qr رمز QR">
+   <div class="emoji">📱</div>
+   <h3>إنشاء QR Code</h3>
+   <p>حوّل الروابط إلى رمز QR بسهولة.</p>
+  </div>
+  <div class="card" data-name="calculator حاسبة">
+   <div class="emoji">🧮</div>
+   <h3>الحاسبة</h3>
+   <p>احسب عملياتك الحسابية بسرعة.</p>
+  </div>
+  <div class="card" data-name="converter تحويل الوحدات">
+   <div class="emoji">📏</div>
+   <h3>تحويل الوحدات</h3>
+   <p>حوّل بين وحدات القياس المختلفة.</p>
+  </div>
+  <div class="card" data-name="timer مؤقت">
+   <div class="emoji">⏱️</div>
+   <h3>المؤقت</h3>
+   <p>اضبط وقتك وابدأ العد التنازلي.</p>
+  </div>
+  <div class="card" data-name="words عداد الكلمات">
+   <div class="emoji">📝</div>
+   <h3>عداد الكلمات</h3>
+   <p>احسب الكلمات والحروف في نصوصك.</p>
+  </div>
+  <div class="card" data-name="password كلمة مرور">
+   <div class="emoji">🔐</div>
+   <h3>مولّد كلمات المرور</h3>
+   <p>أنشئ كلمة مرور عشوائية.</p>
+  </div>
+ </div>
+
+ <section class="panel" id="qr">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>📱 إنشاء QR Code</h2>
+  <p>اكتب رابط الموقع الذي تريد تحويله.</p>
+  <input id="qrInput" placeholder="https://example.com">
+  <button class="action" onclick="makeQR()">إنشاء الرمز</button>
+  <div id="qrcode"></div>
+  <button class="action secondary" onclick="downloadQR()">تحميل QR</button>
+ </section>
+
+ <section class="panel" id="calculator">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>🧮 الحاسبة</h2>
+  <input id="calcInput" placeholder="مثال: 25*4+10" dir="ltr">
+  <button class="action" onclick="calculate()">احسب</button>
+  <div class="result" id="calcResult">النتيجة ستظهر هنا</div>
+ </section>
+
+ <section class="panel" id="converter">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>📏 تحويل الوحدات</h2>
+  <input type="number" id="unitValue" placeholder="أدخل الرقم">
+  <select id="unitType">
+   <option value="km">كيلومتر إلى متر</option>
+   <option value="m">متر إلى سنتيمتر</option>
+   <option value="cm">سنتيمتر إلى متر</option>
+   <option value="kg">كيلوجرام إلى جرام</option>
+   <option value="g">جرام إلى كيلوجرام</option>
+   <option value="mile">ميل إلى كيلومتر</option>
+   <option value="c">مئوية إلى فهرنهايت</option>
+  </select>
+  <button class="action" onclick="convert()">تحويل</button>
+  <div class="result" id="unitResult">النتيجة ستظهر هنا</div>
+ </section>
+
+ <section class="panel" id="timer">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>⏱️ المؤقت</h2>
+  <input type="number" id="minutes" placeholder="عدد الدقائق" min="1">
+  <div class="result" id="timerDisplay" style="font-size:35px;text-align:center">00:00</div>
+  <button class="action" onclick="startTimer()">ابدأ</button>
+  <button class="action secondary" onclick="stopTimer()">إيقاف</button>
+  <button class="action secondary" onclick="resetTimer()">إعادة</button>
+ </section>
+
+ <section class="panel" id="words">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>📝 عداد الكلمات</h2>
+  <textarea id="wordText" placeholder="اكتب أو الصق النص هنا..." oninput="countWords()"></textarea>
+  <div class="result" id="wordResult">الكلمات: 0 | الحروف: 0</div>
+ </section>
+
+ <section class="panel" id="password">
+  <button class="back" onclick="home()">← رجوع</button>
+  <h2>🔐 مولّد كلمات المرور</h2>
+  <p>اختر طول كلمة المرور:</p>
+  <input type="number" id="passLength" value="16" min="8" max="64">
+  <button class="action" onclick="generatePassword()">إنشاء كلمة مرور</button>
+  <div class="result" id="passResult" dir="ltr">ستظهر كلمة المرور هنا</div>
+  <button class="action secondary" onclick="copyPassword()">نسخ</button>
+ </section>
+</main>
+
+<footer>
+ <div class="logo">Toolify.</div>
+ <p>كل أدواتك في مكان واحد © 2026</p>
+ <p>صُنع بشغف ❤️</p>
+</footer>
+
+<script>
+const cards=document.querySelectorAll('.card');
+const grid=document.getElementById('grid');
+let timerInterval=null;
+let remaining=0;
+let currentPassword="";
+
+cards.forEach(card=>{
+ card.addEventListener('click',()=>{
+  const name=card.dataset.name;
+  let id=name.startsWith('qr')?'qr':
+   name.startsWith('calculator')?'calculator':
+   name.startsWith('converter')?'converter':
+   name.startsWith('timer')?'timer':
+   name.startsWith('words')?'words':'password';
+  grid.style.display='none';
+  document.querySelector('.hero').style.display='none';
+  document.getElementById('toolsTitle').style.display='none';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+ });
+});
+
+function home(){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ grid.style.display='grid';
+ document.querySelector('.hero').style.display='block';
+ document.getElementById('toolsTitle').style.display='block';
+}
+
+function filterTools(){
+ let q=document.getElementById('search').value.toLowerCase();
+ cards.forEach(c=>{
+  c.style.display=c.innerText.toLowerCase().includes(q)||c.dataset.name.includes(q)?'block':'none';
+ });
+}
+
+function makeQR(){
+ let value=document.getElementById('qrInput').value.trim();
+ if(!value){alert('اكتب رابطاً أولاً');return;}
+ if(!window.QRCode){alert('تعذر تحميل مكتبة QR. تأكد من اتصال الإنترنت.');return;}
+ let box=document.getElementById('qrcode');
+ box.innerHTML='';
+ new QRCode(box,{text:value,width:190,height:190});
+}
+function downloadQR(){
+ let img=document.querySelector('#qrcode img');
+ let canvas=document.querySelector('#qrcode canvas');
+ let url=canvas?canvas.toDataURL('image/png'):img?.src;
+ if(!url){alert('أنشئ رمز QR أولاً');return;}
+ let a=document.createElement('a');
+ a.href=url;a.download='Toolify-QR.png';a.click();
+}
+
+function calculate(){
+ let s=document.getElementById('calcInput').value.trim();
+ if(!/^[0-9+\-*/().%\s]+$/.test(s)){
+  document.getElementById('calcResult').innerText='أدخل عملية حسابية صحيحة';
+  return;
+ }
+ try{
+  let result=Function('"use strict";return ('+s+')')();
+  document.getElementById('calcResult').innerText=
+   Number.isFinite(result)?'النتيجة: '+result:'عملية غير صحيحة';
+ }catch(e){
+  document.getElementById('calcResult').innerText='عملية غير صحيحة';
+ }
+}
+
+function convert(){
+ let v=Number(document.getElementById('unitValue').value);
+ let type=document.getElementById('unitType').value;
+ if(document.getElementById('unitValue').value===''||!Number.isFinite(v)){
+  alert('أدخل رقماً صحيحاً');return;
+ }
+ let result,unit;
+ switch(type){
+  case 'km':result=v*1000;unit='متر';break;
+  case 'm':result=v*100;unit='سنتيمتر';break;
+  case 'cm':result=v/100;unit='متر';break;
+  case 'kg':result=v*1000;unit='جرام';break;
+  case 'g':result=v/1000;unit='كيلوجرام';break;
+  case 'mile':result=v*1.609344;unit='كيلومتر';break;
+  case 'c':result=(v*9/5)+32;unit='فهرنهايت';break;
+ }
+ document.getElementById('unitResult').innerText=
+ 'النتيجة: '+Number(result.toFixed(4))+' '+unit;
+}
+
+function startTimer(){
+ if(timerInterval)return;
+ if(remaining<=0){
+  let mins=Number(document.getElementById('minutes').value);
+  if(!Number.isFinite(mins)||mins<=0){alert('أدخل عدد الدقائق');return;}
+  remaining=Math.floor(mins*60);
+ }
+ updateTimer();
+ timerInterval=setInterval(()=>{
+  remaining--;
+  updateTimer();
+  if(remaining<=0){
+   stopTimer();
+   alert('انتهى الوقت!');
+  }
+ },1000);
+}
+function updateTimer(){
+ let m=Math.floor(remaining/60);
+ let s=remaining%60;
+ document.getElementById('timerDisplay').innerText=
+ String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function stopTimer(){
+ clearInterval(timerInterval);
+ timerInterval=null;
+}
+function resetTimer(){
+ stopTimer();remaining=0;
+ document.getElementById('timerDisplay').innerText='00:00';
+}
+
+function countWords(){
+ let text=document.getElementById('wordText').value;
+ let words=text.trim()?text.trim().split(/\s+/).length:0;
+ document.getElementById('wordResult').innerText=
+ 'الكلمات: '+words+' | الحروف: '+text.length;
+}
+
+function generatePassword(){
+ let len=Number(document.getElementById('passLength').value);
+ if(!Number.isInteger(len)||len<8||len>64){
+  alert('اختر طولاً بين 8 و64');return;
+ }
+ let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+ let array=new Uint32Array(len);
+ crypto.getRandomValues(array);
+ currentPassword=Array.from(array,x=>chars[x%chars.length]).join('');
+ document.getElementById('passResult').innerText=currentPassword;
+}
+function copyPassword(){
+ if(!currentPassword){alert('أنشئ كلمة مرور أولاً');return;}
+ navigator.clipboard.writeText(currentPassword)
+ .then(()=>alert('تم النسخ'))
+ .catch(()=>alert('تعذر النسخ في هذا المتصفح'));
+}
+
+let english=false;
+function toggleLang(){
+ english=!english;
+ document.documentElement.lang=english?'en':'ar';
+ document.documentElement.dir=english?'ltr':'rtl';
+ document.getElementById('langBtn').innerText=english?'العربية':'English';
+ document.getElementById('heroTitle').innerHTML=english?
+ 'All your tools in <span>one place</span>':
+ 'كل أدواتك في <span>مكان واحد</span>';
+ document.getElementById('heroDesc').innerText=english?
+ 'Free and fast tools to help with your everyday tasks.':
+ 'أدوات مجانية وسريعة تساعدك في إنجاز مهامك اليومية.';
+ document.getElementById('toolsTitle').innerText=english?'Explore tools':'استكشف الأدوات';
+ document.getElementById('search').placeholder=english?'Search tools...':'ابحث عن أداة...';
+}
+</script>
+</body>
+</html>
