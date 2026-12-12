@@ -3,245 +3,223 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toolify | أدواتك الذكية</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#09090f;color:white;font-family:Arial,sans-serif}
-header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252333}
+body{margin:0;background:#09090f;color:white;font-family:Arial,sans-serif;transition:.3s}
+body.light{background:#f4f4fa;color:#171725}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292936}
 .logo{font-size:28px;font-weight:bold;color:#a78bfa}
-.lang{background:#201b30;color:white;border:0;padding:12px 20px;border-radius:12px}
-.hero{text-align:center;padding:65px 20px 35px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:#a78bfa;color:#100d19;font-weight:bold}
+button:hover{opacity:.85}
+.secondary{background:#292638;color:white}
+.light .secondary{background:#ddd;color:#222}
+.hero{text-align:center;padding:65px 15px 35px}
 .hero h1{font-size:38px}
 .hero h1 span{color:#a78bfa}
-.hero p{color:#aaa;font-size:17px}
-.search{width:90%;max-width:650px;padding:20px;border-radius:16px;background:#171522;border:1px solid #403454;color:white;font-size:17px;margin-top:20px}
-.container{max-width:1100px;margin:auto;padding:25px}
+.hero p{color:#aaa}
+.search{width:90%;max-width:650px;padding:17px;border-radius:15px;border:1px solid #49415f;background:#171522;color:inherit;margin-top:20px}
+.light .search,.light .panel,.light .card{background:white;color:#171725}
+.container{max-width:1100px;margin:auto;padding:20px}
 h2{margin:35px 0 20px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
 .card{background:#171522;border:1px solid #302a40;border-radius:22px;padding:25px;cursor:pointer;transition:.2s}
-.card:hover{border-color:#a78bfa;transform:translateY(-4px)}
+.card:hover{border-color:#a78bfa;transform:translateY(-3px)}
 .card .emoji{font-size:32px}
-.card h3{font-size:22px}
+.card h3{font-size:21px}
 .card p{color:#aaa}
-.panel{display:none;background:#171522;border:1px solid #403454;border-radius:20px;padding:25px;margin-top:25px}
-input,textarea,select{width:100%;padding:15px;margin:10px 0;background:#09090f;color:white;border:1px solid #403454;border-radius:10px;font-size:16px}
-button.action{background:#8b5cf6;color:white;border:0;padding:14px 22px;border-radius:10px;font-size:16px;cursor:pointer;margin:5px}
-.result{color:#c4b5fd;font-size:20px;margin:18px 0;word-break:break-word}
+.panel{display:none;background:#171522;border:1px solid #393149;border-radius:20px;padding:25px;margin-top:25px}
+.panel.active{display:block}
+.panel input,.panel textarea,.panel select{width:100%;padding:13px;margin:10px 0;background:#09090f;color:white;border:1px solid #48405a;border-radius:10px}
+.light .panel input,.light .panel textarea,.light .panel select{background:#f5f5fa;color:#222}
+.result{margin:15px 0;padding:15px;background:#252033;border-radius:12px;overflow-wrap:anywhere}
+.light .result{background:#eee}
 #qrcode{margin:20px auto;width:max-content;background:white;padding:10px}
-footer{text-align:center;padding:35px;color:#888;border-top:1px solid #252333;margin-top:50px}
+footer{text-align:center;color:#999;padding:35px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">.Toolify</div>
-<button class="lang" onclick="alert('أهلاً بك في Toolify')">أهلاً بك</button>
+<div class="row">
+<button class="secondary" onclick="toggleTheme()">🌙 / ☀️</button>
+</div>
 </header>
 
 <section class="hero">
 <h1>كل أدواتك في <span>مكان واحد</span></h1>
 <p>أدوات مجانية وسريعة تساعدك في إنجاز مهامك اليومية.</p>
-<input class="search" id="search" placeholder="ابحث عن أداة..." oninput="filterTools()">
+<input class="search" id="search" placeholder="ابحث عن أداة..." oninput="searchTools()">
 </section>
 
 <div class="container">
 <h2>استكشف الأدوات</h2>
 <div class="tools" id="tools">
-
-<div class="card" data-name="الحاسبة" onclick="openTool('calc')">
-<div class="emoji">🧮</div><h3>الحاسبة</h3><p>احسب عملياتك الحسابية بسرعة.</p>
+<div class="card" data-name="الحاسبة calculator" onclick="openTool('calc')"><div class="emoji">🧮</div><h3>الحاسبة</h3><p>احسب عملياتك الحسابية بسرعة.</p></div>
+<div class="card" data-name="qr code رمز" onclick="openTool('qr')"><div class="emoji">📱</div><h3>إنشاء QR Code</h3><p>حوّل الروابط والنصوص إلى رمز QR.</p></div>
+<div class="card" data-name="تحويل وحدات القياس" onclick="openTool('units')"><div class="emoji">📏</div><h3>تحويل الوحدات</h3><p>حوّل بين وحدات القياس المختلفة.</p></div>
+<div class="card" data-name="مؤقت عد تنازلي timer" onclick="openTool('timer')"><div class="emoji">⏱️</div><h3>المؤقت</h3><p>اضبط وقتك وابدأ العد التنازلي.</p></div>
+<div class="card" data-name="عداد الكلمات word counter" onclick="openTool('words')"><div class="emoji">📝</div><h3>عداد الكلمات</h3><p>احسب الكلمات والحروف في النص.</p></div>
+<div class="card" data-name="كلمة مرور password generator" onclick="openTool('password')"><div class="emoji">🔐</div><h3>مولّد كلمات المرور</h3><p>أنشئ كلمة مرور عشوائية.</p></div>
+<div class="card" data-name="الألوان color picker" onclick="openTool('color')"><div class="emoji">🎨</div><h3>اختيار الألوان</h3><p>اختر لونك واعرف رمز HEX.</p></div>
 </div>
 
-<div class="card" data-name="qr code" onclick="openTool('qr')">
-<div class="emoji">📱</div><h3>إنشاء QR Code</h3><p>حوّل الروابط والنصوص إلى رمز QR.</p>
+<div class="panel" id="calc">
+<h2>🧮 الحاسبة</h2>
+<input id="calcInput" placeholder="مثال: 10+25*2" dir="ltr">
+<button onclick="calculate()">احسب</button>
+<div class="result" id="calcResult">النتيجة تظهر هنا</div>
 </div>
 
-<div class="card" data-name="المؤقت" onclick="openTool('timer')">
-<div class="emoji">⏱️</div><h3>المؤقت</h3><p>اضبط وقتك وابدأ العد التنازلي.</p>
+<div class="panel" id="qr">
+<h2>📱 إنشاء QR Code</h2>
+<input id="qrInput" placeholder="أدخل رابطاً أو نصاً">
+<button onclick="makeQR()">إنشاء الرمز</button>
+<div id="qrcode"></div>
 </div>
 
-<div class="card" data-name="تحويل الوحدات" onclick="openTool('units')">
-<div class="emoji">📏</div><h3>تحويل الوحدات</h3><p>حوّل بين وحدات القياس.</p>
-</div>
-
-<div class="card" data-name="عداد الكلمات" onclick="openTool('words')">
-<div class="emoji">📝</div><h3>عداد الكلمات</h3><p>احسب عدد الكلمات والحروف.</p>
-</div>
-
-<div class="card" data-name="كلمة مرور" onclick="openTool('password')">
-<div class="emoji">🔐</div><h3>مولّد كلمات المرور</h3><p>أنشئ كلمة مرور عشوائية.</p>
-</div>
-
-</div>
-
-<div class="panel" id="panel">
-<h2 id="toolTitle"></h2>
-<div id="toolContent"></div>
-<button class="action" onclick="closeTool()">رجوع للأدوات</button>
-</div>
-</div>
-
-<footer>
-<div class="logo">Toolify</div>
-<p>جميع أدواتك الذكية في مكان واحد © 2026</p>
-</footer>
-
-<script>
-const panel=document.getElementById('panel');
-const content=document.getElementById('toolContent');
-const title=document.getElementById('toolTitle');
-
-function openTool(tool){
-panel.style.display='block';
-panel.scrollIntoView({behavior:'smooth'});
-let html='';
-
-if(tool==='calc'){
-title.textContent='🧮 الحاسبة';
-html=`<input id="expression" placeholder="مثال: 10+25*2">
-<button class="action" onclick="calculate()">احسب</button>
-<div class="result" id="calcResult"></div>`;
-}
-
-if(tool==='qr'){
-title.textContent='📱 إنشاء QR Code';
-html=`<input id="qrText" placeholder="اكتب رابط أو نص">
-<button class="action" onclick="makeQR()">إنشاء الرمز</button>
-<div id="qrcode"></div>`;
-}
-
-if(tool==='timer'){
-title.textContent='⏱️ المؤقت';
-html=`<input type="number" id="seconds" placeholder="عدد الثواني">
-<div class="result" id="timerDisplay">00:00</div>
-<button class="action" onclick="startTimer()">ابدأ</button>
-<button class="action" onclick="stopTimer()">إيقاف</button>`;
-}
-
-if(tool==='units'){
-title.textContent='📏 تحويل الوحدات';
-html=`<input type="number" id="unitValue" placeholder="أدخل القيمة">
+<div class="panel" id="units">
+<h2>📏 تحويل الوحدات</h2>
+<input type="number" id="unitValue" placeholder="أدخل القيمة">
 <select id="unitType">
 <option value="km">كيلومتر إلى متر</option>
 <option value="m">متر إلى كيلومتر</option>
-<option value="kg">كيلوغرام إلى غرام</option>
-<option value="g">غرام إلى كيلوغرام</option>
+<option value="kg">كيلوجرام إلى جرام</option>
+<option value="g">جرام إلى كيلوجرام</option>
+<option value="cm">سنتيمتر إلى متر</option>
+<option value="mcm">متر إلى سنتيمتر</option>
+<option value="mile">ميل إلى كيلومتر</option>
 </select>
-<button class="action" onclick="convertUnit()">تحويل</button>
-<div class="result" id="unitResult"></div>`;
-}
+<button onclick="convert()">تحويل</button>
+<div class="result" id="unitResult">النتيجة تظهر هنا</div>
+</div>
 
-if(tool==='words'){
-title.textContent='📝 عداد الكلمات';
-html=`<textarea id="wordText" rows="6" placeholder="اكتب النص هنا..." oninput="countWords()"></textarea>
-<div class="result" id="wordResult">الكلمات: 0 | الحروف: 0</div>`;
-}
+<div class="panel" id="timer">
+<h2>⏱️ المؤقت</h2>
+<input type="number" id="minutes" placeholder="عدد الدقائق" min="1">
+<div class="result" id="timerDisplay">00:00</div>
+<div class="row">
+<button onclick="startTimer()">ابدأ</button>
+<button class="secondary" onclick="stopTimer()">إيقاف</button>
+<button class="secondary" onclick="resetTimer()">إعادة</button>
+</div>
+</div>
 
-if(tool==='password'){
-title.textContent='🔐 مولّد كلمات المرور';
-html=`<input type="number" id="passLength" value="16" min="8" max="64" placeholder="طول كلمة المرور">
-<button class="action" onclick="generatePassword()">إنشاء كلمة مرور</button>
-<div class="result" id="passResult"></div>
-<button class="action" onclick="copyPassword()">نسخ</button>`;
-}
+<div class="panel" id="words">
+<h2>📝 عداد الكلمات</h2>
+<textarea id="wordText" rows="6" placeholder="اكتب النص هنا..." oninput="countWords()"></textarea>
+<div class="result" id="wordResult">الكلمات: 0 | الحروف: 0</div>
+</div>
 
-content.innerHTML=html;
-}
+<div class="panel" id="password">
+<h2>🔐 مولّد كلمات المرور</h2>
+<input type="number" id="passLength" value="16" min="6" max="64" placeholder="طول كلمة المرور">
+<button onclick="generatePassword()">إنشاء كلمة مرور</button>
+<div class="result" id="passResult">ستظهر كلمة المرور هنا</div>
+<button class="secondary" onclick="copyText('passResult')">نسخ كلمة المرور</button>
+</div>
 
-function closeTool(){
-panel.style.display='none';
-stopTimer();
-}
+<div class="panel" id="color">
+<h2>🎨 اختيار الألوان</h2>
+<input type="color" id="colorInput" value="#a78bfa" oninput="showColor()">
+<div class="result" id="colorResult">#A78BFA</div>
+<button onclick="copyText('colorResult')">نسخ HEX</button>
+</div>
 
+</div>
+<footer>© 2026 Toolify - جميع الحقوق محفوظة</footer>
+
+<script>
+function openTool(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+function searchTools(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=c.dataset.name.toLowerCase().includes(q)?'block':'none';
+});
+}
+function toggleTheme(){
+document.body.classList.toggle('light');
+}
 function calculate(){
-let exp=document.getElementById('expression').value;
-if(!/^[0-9+\-*/().%\s]+$/.test(exp)){
-document.getElementById('calcResult').textContent='عملية غير صالحة';
+let s=document.getElementById('calcInput').value.trim();
+if(!s || !/^[0-9+\-*/().%\s]+$/.test(s)){
+document.getElementById('calcResult').textContent='أدخل عملية حسابية صحيحة';
 return;
 }
 try{
-let result=Function('"use strict";return ('+exp+')')();
-document.getElementById('calcResult').textContent=
-Number.isFinite(result)?'النتيجة: '+result:'عملية غير صالحة';
-}catch(e){
-document.getElementById('calcResult').textContent='تحقق من العملية';
+let result=Function('"use strict";return ('+s+')')();
+document.getElementById('calcResult').textContent=Number.isFinite(result)?'النتيجة: '+result:'عملية غير صحيحة';
+}catch(e){document.getElementById('calcResult').textContent='عملية غير صحيحة';}
 }
-}
-
 function makeQR(){
-let value=document.getElementById('qrText').value.trim();
-let area=document.getElementById('qrcode');
-area.innerHTML='';
-if(!value){area.textContent='اكتب نصاً أولاً';return;}
-new QRCode(area,{text:value,width:180,height:180});
+let value=document.getElementById('qrInput').value.trim();
+if(!value)return alert('اكتب نصاً أو رابطاً أولاً');
+let box=document.getElementById('qrcode');
+box.innerHTML='';
+if(typeof QRCode==='undefined')return alert('تعذر تحميل أداة QR، حاول تحديث الصفحة');
+new QRCode(box,{text:value,width:200,height:200});
 }
-
-let timerInterval=null;
-function startTimer(){
-stopTimer();
-let remaining=parseInt(document.getElementById('seconds').value);
-if(!Number.isFinite(remaining)||remaining<1)return;
-function update(){
-document.getElementById('timerDisplay').textContent=
-Math.floor(remaining/60).toString().padStart(2,'0')+':'+
-(remaining%60).toString().padStart(2,'0');
-}
-update();
-timerInterval=setInterval(()=>{
-remaining--;
-update();
-if(remaining<=0){
-stopTimer();
-alert('انتهى الوقت!');
-}
-},1000);
-}
-function stopTimer(){
-if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
-}
-
-function convertUnit(){
+function convert(){
 let v=Number(document.getElementById('unitValue').value);
 let type=document.getElementById('unitType').value;
 if(!Number.isFinite(v)||document.getElementById('unitValue').value==='')return;
-let result={km:v*1000,m:v/1000,kg:v*1000,g:v/1000}[type];
-document.getElementById('unitResult').textContent='النتيجة: '+result;
+let factors={km:v=>v*1000,m:v=>v/1000,kg:v=>v*1000,g:v=>v/1000,cm:v=>v/100,mcm:v=>v*100,mile:v=>v*1.60934};
+document.getElementById('unitResult').textContent='النتيجة: '+factors[type](v).toLocaleString('en-US',{maximumFractionDigits:6});
 }
-
+let timerInterval=null,remaining=0;
+function updateTimer(){
+let m=Math.floor(remaining/60),s=remaining%60;
+document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function startTimer(){
+if(timerInterval)return;
+if(remaining<=0){
+let m=Number(document.getElementById('minutes').value);
+if(!Number.isFinite(m)||m<=0)return alert('أدخل عدد دقائق صحيح');
+remaining=Math.floor(m*60);
+}
+updateTimer();
+timerInterval=setInterval(()=>{
+remaining--;
+updateTimer();
+if(remaining<=0){stopTimer();alert('انتهى الوقت!');}
+},1000);
+}
+function stopTimer(){clearInterval(timerInterval);timerInterval=null;}
+function resetTimer(){stopTimer();remaining=0;updateTimer();}
 function countWords(){
-let t=document.getElementById('wordText').value.trim();
-let words=t?t.split(/\s+/).length:0;
-let chars=t.length;
-document.getElementById('wordResult').textContent=
-'الكلمات: '+words+' | الحروف: '+chars;
+let text=document.getElementById('wordText').value.trim();
+let words=text?text.split(/\s+/).length:0;
+document.getElementById('wordResult').textContent='الكلمات: '+words+' | الحروف: '+document.getElementById('wordText').value.length;
 }
-
 function generatePassword(){
-let len=parseInt(document.getElementById('passLength').value);
-if(!Number.isInteger(len)||len<8||len>64){
-document.getElementById('passResult').textContent='اختر طولاً من 8 إلى 64';
-return;
-}
+let len=Math.max(6,Math.min(64,Number(document.getElementById('passLength').value)||16));
 let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
-let password='';
-let random=new Uint32Array(len);
-crypto.getRandomValues(random);
-for(let n of random)password+=chars[n%chars.length];
+let arr=new Uint32Array(len);
+crypto.getRandomValues(arr);
+let password=Array.from(arr,n=>chars[n%chars.length]).join('');
 document.getElementById('passResult').textContent=password;
 }
-
-function copyPassword(){
-let value=document.getElementById('passResult').textContent;
-if(value && value.length>0)navigator.clipboard.writeText(value);
+function showColor(){
+document.getElementById('colorResult').textContent=document.getElementById('colorInput').value.toUpperCase();
 }
-
-function filterTools(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.card').forEach(card=>{
-card.style.display=card.dataset.name.toLowerCase().includes(q)?'block':'none';
-});
+function copyText(id){
+let text=document.getElementById(id).textContent;
+if(navigator.clipboard&&window.isSecureContext){
+navigator.clipboard.writeText(text).then(()=>alert('تم النسخ!')).catch(()=>alert('تعذر النسخ'));
+}else{
+alert('النسخ غير متاح، حدد النص وانسخه يدوياً');
+}
 }
 </script>
 </body>
